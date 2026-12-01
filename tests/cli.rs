@@ -229,3 +229,36 @@ fn errors() {
         .code(2)
         .stderr(predicate::str::contains("line 1"));
 }
+
+#[test]
+fn ignore_missing_and_status() {
+    let dir = tree();
+    hashit(&dir)
+        .args(["data/abc.txt", "data/empty.txt", "-o", "SUMS", "-q"])
+        .assert()
+        .success();
+    fs::remove_file(dir.path().join("data/empty.txt")).unwrap();
+    hashit(&dir)
+        .args(["-c", "SUMS", "--ignore-missing"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("OK  data/abc.txt"))
+        .stdout(predicate::str::contains("empty.txt").not());
+    hashit(&dir)
+        .args(["-c", "SUMS", "--status"])
+        .assert()
+        .code(1)
+        .stdout("");
+    hashit(&dir)
+        .args(["-c", "SUMS", "--status", "--ignore-missing"])
+        .assert()
+        .success()
+        .stdout("");
+    fs::remove_file(dir.path().join("data/abc.txt")).unwrap();
+    hashit(&dir)
+        .args(["-c", "SUMS", "--ignore-missing"])
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains("no file was verified"));
+    hashit(&dir).args(["--status", "data"]).assert().failure();
+}
