@@ -41,12 +41,12 @@ hashit -c SHA256SUMS
 `x86_64-unknown-linux-musl`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`):
 
 ```bash
-curl -LO https://github.com/IvanowGG/hashit/releases/download/v1.0.0/hashit-v1.0.0-x86_64-unknown-linux-musl.tar.gz
-tar xzf hashit-v1.0.0-x86_64-unknown-linux-musl.tar.gz
-sudo mv hashit-v1.0.0-x86_64-unknown-linux-musl/hashit /usr/local/bin/
+curl -LO https://github.com/IvanowGG/hashit/releases/download/v1.1.0/hashit-v1.1.0-x86_64-unknown-linux-musl.tar.gz
+tar xzf hashit-v1.1.0-x86_64-unknown-linux-musl.tar.gz
+sudo mv hashit-v1.1.0-x86_64-unknown-linux-musl/hashit /usr/local/bin/
 ```
 
-On Windows, unzip `hashit-v1.0.0-x86_64-pc-windows-msvc.zip` and add the folder to `PATH`.
+On Windows, unzip `hashit-v1.1.0-x86_64-pc-windows-msvc.zip` and add the folder to `PATH`.
 
 **With cargo** (Rust 1.88+): `cargo install --git https://github.com/IvanowGG/hashit`
 
@@ -61,6 +61,8 @@ hashit -a sha512 --tag release.tar.gz   # BSD style: SHA512 (release.tar.gz) = .
 hashit -o SHA256SUMS dist/              # write a checksum file
 hashit -c SHA256SUMS                    # verify (paths next to the file or relative to the cwd)
 hashit -c SHA256SUMS --quiet            # only print problems
+hashit -c SHA256SUMS --ignore-missing   # verify only the files you downloaded
+hashit -c SHA256SUMS --status && ./deploy.sh
 hashit -c B3SUMS                        # BLAKE3 detected from the file name
 hashit --json -a sha1 big.tar           # JSON
 hashit -s "hello"                       # hash a string
@@ -88,6 +90,8 @@ curl -sL https://example.com/x | hashit -   # hash stdin
 | `-s, --string <TEXT>` | Hash a string |
 | `--json` | JSON output |
 | `-q, --quiet` | `--check`: only failures; `-o`: no stdout |
+| `--ignore-missing` | `--check`: skip files that do not exist |
+| `--status` | `--check`: no output, exit code only |
 | `-H, --hidden` | Include hidden files in folders |
 | `--no-progress` | Never draw the progress bar |
 | `-j, --threads <N>` | Worker threads (default: all cores) |
@@ -123,7 +127,6 @@ cargo test
 
 ## Roadmap
 
-- [ ] `--ignore-missing` and `--strict` like coreutils
 - [ ] Memory-mapped multi-threaded BLAKE3 for single huge files
 - [ ] xxHash / CRC32 for non-cryptographic checks
 

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+### Added
+
+- `--ignore-missing` for `--check`: skip files that are not present (fails if nothing was verified).
+- `--status` for `--check`: no output, exit code only.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added
@@ -18,5 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hashing stdin and strings; JSON output.
 - Release binaries for Linux (gnu, musl), macOS (x86_64, arm64) and Windows.
 
-[Unreleased]: https://github.com/IvanowGG/hashit/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/IvanowGG/hashit/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/IvanowGG/hashit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/IvanowGG/hashit/releases/tag/v1.0.0
