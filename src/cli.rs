@@ -18,6 +18,8 @@ Examples:
   hashit -a blake3 -a md5 photos/           several algorithms (BSD tag lines), folders recursively
   hashit -o SHA256SUMS dist/*               write a checksum file
   hashit -c SHA256SUMS                      verify it (GNU or BSD format, algorithm auto-detected)
+  hashit -c SHA256SUMS --ignore-missing     only check the files that are present
+  hashit -c SHA256SUMS --status && deploy   exit code only
   hashit -a sha512 --json big.tar           JSON for scripts
   hashit -s \"hello\"                         hash a string
   cat file | hashit -                       hash stdin";
@@ -64,6 +66,14 @@ pub struct Cli {
     /// Print less: with --check only failures, with --output nothing
     #[arg(short, long)]
     pub quiet: bool,
+
+    /// With --check: skip files that do not exist instead of reporting them
+    #[arg(long)]
+    pub ignore_missing: bool,
+
+    /// With --check: print nothing, only set the exit code
+    #[arg(long, conflicts_with = "json")]
+    pub status: bool,
 
     /// Include hidden files when walking directories
     #[arg(short = 'H', long)]
@@ -116,6 +126,9 @@ pub fn run(cli: Cli) -> Result<i32> {
     } else {
         vec![Algorithm::Sha256]
     };
+    if cli.check.is_empty() && (cli.status || cli.ignore_missing) {
+        bail!("--status and --ignore-missing only apply to --check");
+    }
     if !cli.check.is_empty() {
         // An explicit --algo decides between same-length hashes (SHA-256 vs BLAKE3);
         // otherwise the checksum file name is used (B3SUMS, SHA512SUMS, *.md5 ...).
@@ -349,6 +362,19 @@ fn check(cli: &Cli, forced: Option<Algorithm>) -> Result<i32> {
         .collect();
     pb.finish_and_clear();
 
+    let mut results = results;
+    if cli.ignore_missing {
+        results.retain(|r| r.status != Verdict::Missing);
+        if results.is_empty() {
+            if !cli.status {
+                eprintln!(
+                    "{} no file was verified (all are missing)",
+                    "error:".red().bold()
+                );
+            }
+            return Ok(1);
+        }
+    }
     let count = |v: Verdict| results.iter().filter(|r| r.status == v).count();
     let (ok, failed, missing, unreadable) = (
         count(Verdict::Ok),
@@ -358,7 +384,9 @@ fn check(cli: &Cli, forced: Option<Algorithm>) -> Result<i32> {
     );
     let stdout = io::stdout();
     let mut out = stdout.lock();
-    if cli.json {
+    if cli.status {
+        // exit code only
+    } else if cli.json {
         writeln!(out, "{}", serde_json::to_string_pretty(&results)?)?;
     } else {
         for r in &results {
